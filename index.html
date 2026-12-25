@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEO.DEV — Leo Sninčák | Weby a aplikácie za cenu študentskej praxe</title>
+    <meta name="description" content="Leo Sninčák, 16-ročný študent z Prešova. Tvorím moderné weby, e-shopy a aplikácie s pomocou AI za zlomok ceny agentúr.">
+
+    <!-- Google Fonts: Space Grotesk (nadpisy) & Inter (text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="portfolio.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: '#050507',
+                        surface: '#0a0a0f',
+                        surfaceHover: '#111118',
+                        muted: '#a1a1aa',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-surface: #0a0a0f;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.2);
+            --glow-blue: rgba(56, 189, 248, 0.15);
+            --glow-purple: rgba(139, 92, 246, 0.18);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Jemná mriežka na pozadí s radiálnou maskou */
+        .bg-grid-pattern {
+            background-size: 48px 48px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 75% 60% at 50% 25%, #000 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 25%, #000 30%, transparent 100%);
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: var(--border-hover);
+            background: rgba(17, 17, 24, 0.8);
+            box-shadow: 0 0 30px -10px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Spotlight hover efekt pre karty */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.05), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Gradientový text */
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animácie pri scrollovaní */
+        .reveal {
+            opacity: 1;
+            transform: none;
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .motion-ready .reveal:not(.visible) {
+            opacity: 0;
+            transform: translateY(32px);
+        }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Toast notifikácia */
+        #toast {
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Razed-inspired art direction */
+        :root {
+            --bg-main: #050608;
+            --bg-surface: #090a0c;
+            --border-subtle: rgba(255, 255, 255, 0.10);
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 82% 18%, rgba(24, 53, 94, 0.11), transparent 24rem),
+                linear-gradient(180deg, #060708 0%, #050608 100%);
+            font-family: "Inter", Arial, sans-serif;
+        }
+
+        body > .fixed.inset-0.pointer-events-none {
+            opacity: 0.28;
+        }
+
+        body > .fixed.inset-0.pointer-events-none > div {
+            filter: blur(180px);
+        }
+
+        .bg-grid-pattern {
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,.025) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+            opacity: 0.55;
+        }
+
+        header.fixed {
+            height: 96px;
+            border-bottom: 0;
+            background: linear-gradient(180deg, rgba(5,6,8,.94), rgba(5,6,8,.15));
+            backdrop-filter: blur(6px);
+        }
+
+        header.fixed > div:first-child {
+            max-width: 1440px;
+            height: 96px;
+            padding-left: 42px;
+            padding-right: 42px;
+        }
+
+        header.fixed a.font-display {
+            font-family: "Inter", Arial, sans-serif !important;
+            letter-spacing: -0.07em;
+            text-transform: uppercase;
+            font-size: 22px;
+        }
+
+        header.fixed a.font-display .text-muted {
+            color: #fff;
+        }
+
+        header.fixed nav {
+            gap: 38px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            font-size: 11px;
+        }
+
+        header.fixed nav a,
+        header.fixed a[href="#kontakt"].hidden {
+            color: rgba(255,255,255,.72);
+        }
+
+        header.fixed a[href="#kontakt"].hidden {
+            display: inline-flex;
+            border: 1px solid rgba(255,255,255,.16);
+            background: transparent;
+            color: #fff;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: .10em;
+            font-size: 10px;
+            box-shadow: none;
+        }
+
+        main {
+            overflow: hidden;
+        }
+
+        #o-mne {
+            min-height: 920px;
+            padding-top: 155px;
+            padding-bottom: 100px;
+            display: flex;
+            align-items: center;
+        }
+
+        #o-mne > .max-w-5xl {
+            max-width: 1440px;
+            width: 100%;
+            text-align: left;
+            padding-left: 42px;
+            padding-right: 42px;
+        }
+
+        #o-mne h1 {
+            max-width: 1080px;
+            margin-left: 0;
+            font-family: "Inter", Arial, sans-serif;
+            font-size: clamp(58px, 7vw, 108px);
+            line-height: .92;
+            letter-spacing: -.075em;
+            font-weight: 700;
+        }
+
+        #o-mne h1 br {
+            display: none;
+        }
+
+        #o-mne h1 .text-gradient {
+            display: block;
+            color: #fff;
+            background: none;
+            -webkit-text-fill-color: #fff;
+        }
+
+        #o-mne p {
+            max-width: 720px;
+            margin-left: 0;
+            margin-top: 28px;
+            color: rgba(255,255,255,.72);
+            font-size: clamp(16px, 1.25vw, 21px);
+            text-transform: none;
+        }
+
+        #o-mne .glass-panel {
+            background: transparent;
+            backdrop-filter: none;
+            border: 0;
+        }
+
+        #o-mne .inline-flex.items-center.gap-2\.5 {
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            border-radius: 0;
+            padding: 0 0 12px;
+        }
+
+        #o-mne .flex-col.sm\:flex-row,
+        #o-mne .reveal.flex {
+            justify-content: flex-start;
+        }
+
+        #o-mne a[href="#projekty"] {
+            border-radius: 999px;
+            background: #fff;
+            color: #090a0c;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+        #o-mne a[href="#kontakt"] {
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.25);
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-size: 12px;
+        }
+
+        #o-mne .grid.grid-cols-1.sm\:grid-cols-3 {
+            max-width: 760px;
+            margin-left: 0;
+            margin-top: 44px;
+            border-top: 1px solid rgba(255,255,255,.12);
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            border-radius: 0;
+            padding: 18px 0;
+        }
+
+        section:not(#o-mne) {
+            position: relative;
+        }
+
+        section:not(#o-mne) .max-w-7xl,
+        section:not(#o-mne) .max-w-5xl {
+            max-width: 1440px;
+        }
+
+        section:not(#o-mne) h2,
+        section:not(#o-mne) h3 {
+            font-family: "Inter", Arial, sans-serif;
+        }
+
+        section:not(#o-mne) h2 {
+            letter-spacing: -.055em;
+        }
+
+        section:not(#o-mne) [class*="uppercase"][class*="tracking"] {
+            letter-spacing: .22em;
+        }
+
+        #preco-ja,
+        #projekty,
+        #sluzby,
+        #kontakt {
+            padding-top: 130px;
+            padding-bottom: 130px;
+        }
+
+        #preco-ja {
+            border-top: 1px solid rgba(255,255,255,.06);
+        }
+
+        #preco-ja .glass-panel,
+        #projekty .glass-panel,
+        #sluzby .glass-panel,
+        #kontakt .glass-panel,
+        section.border-y .glass-panel {
+            background: rgba(255,255,255,.018);
+            backdrop-filter: none;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 4px;
+            box-shadow: none;
+        }
+
+        #preco-ja .glass-panel {
+            min-height: 300px;
+        }
+
+        #projekty .glass-panel {
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 3px;
+        }
+
+        #projekty article > div:first-child {
+            background: #0a0b0d;
+        }
+
+        #projekty article .rounded-xl {
+            border-radius: 2px;
+        }
+
+        section.border-y {
+            background: rgba(255,255,255,.012);
+            border-top: 1px solid rgba(255,255,255,.07);
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+        section.border-y .glass-panel {
+            min-height: 240px;
+        }
+
+        #sluzby > div > div:last-child > div > div:last-child {
+            background: #090a0c;
+            border-radius: 4px;
+        }
+
+        #kontakt .glass-panel {
+            border-radius: 4px;
+        }
+
+        #kontakt input,
+        #kontakt select,
+        #kontakt textarea {
+            border-radius: 2px;
+            background: rgba(255,255,255,.025);
+            border: 1px solid rgba(255,255,255,.10);
+        }
+
+        #kontakt select option {
+            background: #0b0d13;
+            color: #fff;
+        }
+
+        #kontakt button[type="submit"] {
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-size: 11px;
+        }
+
+        footer {
+            border-top: 1px solid rgba(255,255,255,.07);
+            background: #050608;
+        }
+
+        #toast {
+            border-radius: 3px;
+        }
+
+        @media (max-width: 767px) {
+            header.fixed,
+            header.fixed > div:first-child {
+                height: 72px;
+            }
+
+            header.fixed > div:first-child {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            #o-mne {
+                min-height: 760px;
+                padding-top: 120px;
+            }
+
+            #o-mne > .max-w-5xl {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            #o-mne h1 {
+                font-size: clamp(48px, 14vw, 72px);
+                line-height: .94;
+            }
+
+            #o-mne h1 br {
+                display: block;
+            }
+
+            #preco-ja,
+            #projekty,
+            #sluzby,
+            #kontakt {
+                padding-top: 88px;
+                padding-bottom: 88px;
+            }
+        }
+
+        /* Visual direction */
+        html {
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            background: #07080b;
+        }
+
+        ::selection {
+            background: #9daaff;
+            color: #08090d;
+        }
+
+        :focus-visible {
+            outline: 2px solid #aeb8ff;
+            outline-offset: 4px;
+        }
+
+        .scroll-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #90a5ff, #b8a2ff, #a4edf2);
+            transform: scaleX(0);
+            transform-origin: left;
+            pointer-events: none;
+        }
+
+        header.fixed {
+            transition: background .3s ease, box-shadow .3s ease;
+        }
+
+        header.fixed.is-scrolled {
+            background: rgba(7, 8, 11, .88);
+            box-shadow: 0 1px 0 rgba(255,255,255,.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        header.fixed nav a {
+            position: relative;
+        }
+
+        header.fixed nav a::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #c3cbff;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform .3s ease;
+        }
+
+        header.fixed nav a:hover::after,
+        header.fixed nav a:focus-visible::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        #o-mne {
+            min-height: min(950px, 100svh);
+            background: radial-gradient(ellipse at 82% 45%, rgba(74, 83, 148, .17), transparent 40%),
+                        linear-gradient(180deg, #0c0e15, #07080b);
+        }
+
+        #o-mne::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 25%;
+            background: linear-gradient(transparent, #07080b);
+            pointer-events: none;
+        }
+
+        #o-mne > .max-w-5xl {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        #o-mne h1 {
+            position: relative;
+            max-width: 930px;
+            font-size: clamp(58px, 6.7vw, 104px);
+            line-height: .98;
+            letter-spacing: -.065em;
+        }
+
+        #o-mne h1 .text-gradient {
+            color: #bdc5ef;
+            background: linear-gradient(100deg, #f8f8ff 0%, #a9b5ed 48%, #d2bff3 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #o-mne p {
+            max-width: 600px;
+            color: #a9abb8;
+        }
+
+        #o-mne .inline-flex.items-center.gap-2\.5 {
+            padding: 9px 14px;
+            border: 1px solid rgba(160, 184, 255, .16);
+            border-radius: 999px;
+            background: rgba(153, 175, 255, .045);
+        }
+
+        .hero-art {
+            position: absolute;
+            z-index: 0;
+            right: max(-8%, calc((100% - 1550px) / 2));
+            top: 50%;
+            width: min(56vw, 780px);
+            aspect-ratio: 1;
+            transform: translateY(-53%);
+            pointer-events: none;
+            opacity: .8;
+        }
+
+        .hero-art::before {
+            content: "";
+            position: absolute;
+            inset: 12%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(125, 145, 242, .24), rgba(96, 91, 188, .08) 40%, transparent 70%);
+            filter: blur(18px);
+        }
+
+        .hero-art::after {
+            content: "";
+            position: absolute;
+            inset: 17%;
+            border-radius: 50%;
+            border: 1px solid rgba(198, 208, 255, .18);
+            background:
+                radial-gradient(circle at 30% 23%, rgba(214, 222, 255, .22), transparent 16%),
+                radial-gradient(circle at 65% 80%, rgba(118, 110, 233, .24), transparent 38%),
+                linear-gradient(135deg, rgba(144, 164, 250, .18), rgba(30, 34, 65, .05) 55%, rgba(161, 133, 239, .13));
+            box-shadow: inset 0 0 65px rgba(153, 177, 255, .1), 0 0 90px rgba(93, 115, 224, .12);
+            animation: orb-breathe 8s ease-in-out infinite alternate;
+        }
+
+        .hero-orbit {
+            position: absolute;
+            inset: 5%;
+            border: 1px solid rgba(190, 202, 255, .16);
+            border-radius: 50%;
+            animation: orbit 28s linear infinite;
+        }
+
+        .hero-orbit::after {
+            content: "";
+            position: absolute;
+            top: 16%;
+            left: 14%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #dce5ff;
+            box-shadow: 0 0 18px 4px rgba(154, 177, 255, .6);
+        }
+
+        .hero-orbit:nth-child(2) {
+            inset: 10%;
+            border-color: rgba(199, 186, 255, .12);
+            animation-direction: reverse;
+            animation-duration: 22s;
+        }
+
+        .hero-orbit:nth-child(3) {
+            inset: 0;
+            border-style: dashed;
+            border-color: rgba(190, 202, 255, .08);
+            animation-duration: 45s;
+        }
+
+        @keyframes orbit {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes orb-breathe {
+            from { transform: scale(.97); }
+            to { transform: scale(1.03); }
+        }
+
+        #o-mne a[href="#projekty"],
+        #o-mne a[href="#kontakt"],
+        #sluzby a[href="#kontakt"],
+        #kontakt button[type="submit"] {
+            min-height: 52px;
+            transition: transform .3s ease, background-color .3s ease, border-color .3s ease, box-shadow .3s ease;
+        }
+
+        #o-mne a[href="#projekty"]:hover,
+        #sluzby a[href="#kontakt"]:hover,
+        #kontakt button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(182, 194, 255, .16);
+        }
+
+        #o-mne a[href="#kontakt"]:hover {
+            border-color: rgba(210, 216, 255, .65);
+            background: rgba(255, 255, 255, .06);
+        }
+
+        #o-mne .grid.grid-cols-1.sm\:grid-cols-3 {
+            position: relative;
+            max-width: 700px;
+            margin-top: 34px;
+            border-bottom: 0;
+        }
+
+        section:not(#o-mne) h2 {
+            font-size: clamp(36px, 4.6vw, 68px);
+            line-height: 1.04;
+        }
+
+        section:not(#o-mne) [class*="uppercase"][class*="tracking"] {
+            color: #aebcfb;
+            font-size: 10px;
+        }
+
+        #preco-ja .glass-panel,
+        #projekty .glass-panel,
+        #sluzby .glass-panel,
+        #kontakt .glass-panel,
+        section.border-y .glass-panel {
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+            transition: opacity .85s cubic-bezier(.16, 1, .3, 1), transform .85s cubic-bezier(.16, 1, .3, 1),
+                        border-color .35s ease, background .35s ease, box-shadow .35s ease;
+        }
+
+        #preco-ja .glass-panel:hover,
+        #projekty .glass-panel:hover,
+        #sluzby .glass-panel:hover,
+        section.border-y .glass-panel:hover {
+            border-color: rgba(176, 190, 255, .26);
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+
+        #preco-ja .glass-panel h3,
+        #projekty .glass-panel h3 {
+            letter-spacing: -.035em;
+        }
+
+        #preco-ja .spotlight-card::before,
+        #projekty .spotlight-card::before {
+            background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(150, 170, 255, .11), transparent 55%);
+        }
+
+        #projekty article > div:first-child {
+            height: 310px;
+            background: radial-gradient(ellipse at 50% 100%, rgba(108, 121, 215, .22), transparent 65%),
+                        linear-gradient(135deg, #111522, #090a10);
+        }
+
+        #projekty article:nth-child(2) > div:first-child {
+            background: radial-gradient(ellipse at 50% 100%, rgba(61, 147, 147, .18), transparent 65%), linear-gradient(135deg, #101c20, #090b10);
+        }
+
+        #projekty article:nth-child(3) > div:first-child {
+            background: radial-gradient(ellipse at 50% 100%, rgba(152, 109, 201, .2), transparent 65%), linear-gradient(135deg, #1a1424, #0a0a10);
+        }
+
+        #projekty article:nth-child(4) > div:first-child {
+            background: radial-gradient(ellipse at 50% 100%, rgba(99, 123, 184, .2), transparent 65%), linear-gradient(135deg, #121722, #090a0d);
+        }
+
+        #projekty article > div:first-child > .max-w-md {
+            transform: scale(1.05);
+            transition: transform .6s cubic-bezier(.16, 1, .3, 1), box-shadow .6s ease;
+            box-shadow: 0 25px 65px rgba(0,0,0,.45);
+        }
+
+        #projekty article:hover > div:first-child > .max-w-md {
+            transform: scale(1.08) translateY(-5px);
+        }
+
+        #kontakt .glass-panel {
+            background: radial-gradient(ellipse at 0% 0%, rgba(120, 139, 232, .12), transparent 46%), #0b0d13;
+        }
+
+        #kontakt input:focus,
+        #kontakt select:focus,
+        #kontakt textarea:focus {
+            border-color: #aab8ff;
+            box-shadow: 0 0 0 3px rgba(170, 184, 255, .1);
+        }
+
+        @media (max-width: 767px) {
+            #o-mne {
+                min-height: auto;
+                padding-top: 138px;
+                padding-bottom: 70px;
+                align-items: flex-start;
+            }
+
+            #o-mne > .max-w-5xl {
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+
+            #o-mne h1 {
+                font-size: clamp(42px, 11vw, 64px);
+                letter-spacing: -.06em;
+            }
+
+            #o-mne h1 br {
+                display: none;
+            }
+
+            #o-mne p {
+                max-width: 500px;
+            }
+
+            .hero-art {
+                width: 95vw;
+                right: -52%;
+                top: 15%;
+                transform: none;
+                opacity: .45;
+            }
+
+            #o-mne .grid.grid-cols-1.sm\:grid-cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            #o-mne .grid.grid-cols-1.sm\:grid-cols-3 > div > div:first-child {
+                font-size: clamp(13px, 3.8vw, 19px);
+            }
+
+            #o-mne .grid.grid-cols-1.sm\:grid-cols-3 > div > div:last-child {
+                font-size: 10px;
+            }
+
+            #projekty article > div:first-child {
+                height: 250px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                transition-delay: 0ms !important;
+            }
+            .motion-ready .reveal:not(.visible) {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans selection:bg-violet-500/30 selection:text-white">
+
+    <!-- Globálne ambientné žiarenie na pozadí -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[550px] rounded-full bg-violet-600/15 blur-[130px]"></div>
+        <div class="absolute top-[15%] -right-[10%] w-[500px] h-[500px] rounded-full bg-cyan-500/10 blur-[120px]"></div>
+        <div class="absolute bottom-[10%] -left-[10%] w-[550px] h-[550px] rounded-full bg-indigo-600/10 blur-[130px]"></div>
+    </div>
+
+    <!-- 1. NAVBAR -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-[#050507]/70 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="font-display font-bold text-xl tracking-tight text-white flex items-center gap-2 group">
+                <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-violet-500 to-cyan-400 group-hover:scale-125 transition-transform"></span>
+                LEO<span class="text-muted">.DEV</span>
+            </a>
+
+            <!-- Desktop navigácia -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+                <a href="#o-mne-viac" class="hover:text-white transition-colors">O mne</a>
+                <a href="#projekty" class="hover:text-white transition-colors">Projekty</a>
+                <a href="#preco-ja" class="hover:text-white transition-colors">Prečo AI + Študent?</a>
+                <a href="#sluzby" class="hover:text-white transition-colors">Služby</a>
+            </nav>
+
+            <!-- CTA tlačidlo + Mobilný prepínač -->
+            <div class="flex items-center gap-3">
+                <a href="#kontakt" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-black bg-white rounded-full hover:bg-gray-200 transition-all hover:scale-[1.03] active:scale-[0.98] shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                    Chcem web
+                </a>
+
+                <button id="mobile-menu-btn" aria-label="Otvoriť menu" aria-controls="mobile-menu" aria-expanded="false" class="md:hidden p-2 rounded-lg border border-white/10 text-white hover:bg-white/5 transition-colors">
+                    <svg id="icon-menu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobilné menu -->
+        <div id="mobile-menu" class="md:hidden hidden border-t border-white/[0.06] bg-[#0a0a0f]/95 backdrop-blur-2xl">
+            <div class="px-4 pt-3 pb-5 flex flex-col gap-2">
+                <a href="#o-mne-viac" class="mobile-link px-4 py-3 rounded-xl text-sm font-medium text-muted hover:text-white hover:bg-white/5 transition-colors">O mne</a>
+                <a href="#projekty" class="mobile-link px-4 py-3 rounded-xl text-sm font-medium text-muted hover:text-white hover:bg-white/5 transition-colors">Projekty</a>
+                <a href="#preco-ja" class="mobile-link px-4 py-3 rounded-xl text-sm font-medium text-muted hover:text-white hover:bg-white/5 transition-colors">Prečo AI + Študent?</a>
+                <a href="#sluzby" class="mobile-link px-4 py-3 rounded-xl text-sm font-medium text-muted hover:text-white hover:bg-white/5 transition-colors">Služby</a>
+                <a href="#kontakt" class="mobile-link mt-2 px-4 py-3 rounded-xl text-sm font-semibold text-center text-black bg-white hover:bg-gray-200 transition-colors">Chcem web</a>
+            </div>
+            <div class="scroll-progress" aria-hidden="true"></div>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- 2. HERO SEKCIA -->
+        <section id="o-mne" class="relative pt-32 pb-20 md:pt-44 md:pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <!-- Mriežka na pozadí -->
+            <div class="absolute inset-0 bg-grid-pattern pointer-events-none"></div>
+            <pre id="code-background" class="code-background" aria-hidden="true"></pre>
+            <div class="hero-art" aria-hidden="true">
+                <span class="hero-orbit"></span>
+                <span class="hero-orbit"></span>
+                <span class="hero-orbit"></span>
+            </div>
+
+            <div class="max-w-5xl mx-auto text-center relative z-10">
+                <!-- Dostupnosť Badge -->
+                <div class="reveal inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel mb-8">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs sm:text-sm font-medium text-zinc-200">Dostupný pre nové projekty</span>
+                </div>
+
+                <!-- Hlavný nadpis -->
+                <h1 class="reveal delay-100 font-display font-bold text-4xl sm:text-6xl md:text-7xl lg:text-[78px] tracking-tight leading-[1.06] mb-6">
+                    Profi web za cenu<br>
+                    <span class="text-gradient">študentskej praxe.</span>
+                </h1>
+
+                <!-- Podnadpis -->
+                <p class="reveal delay-200 max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-muted leading-relaxed mb-10">
+                    Tvorím moderné weby a aplikácie s využitím AI. Ja rastiem, zlepšujem sa v kóde – vy získate špičkový dizajn a funkčnosť za skoro žiaden peniaz.
+                </p>
+
+                <!-- Tlačidlá -->
+                <div class="reveal delay-300 flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                    <a href="#projekty" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm sm:text-base hover:bg-zinc-200 transition-all hover:scale-[1.03] active:scale-[0.98] shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                        Pozrieť projekty
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        </svg>
+                    </a>
+                    <a href="#kontakt" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full glass-panel text-white font-medium text-sm sm:text-base hover:bg-white/10 transition-all">
+                        Dohodnúť nezáväznú konzultáciu
+                    </a>
+                </div>
+
+                <!-- Krátke predstavenie / štatistiky -->
+                <div class="reveal delay-300 max-w-2xl mx-auto glass-panel rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
+                    <div class="sm:border-r border-white/[0.06] pr-3">
+                        <div class="font-display font-bold text-xl sm:text-2xl text-white">Leo, 16</div>
+                        <div class="text-xs text-muted mt-0.5">Študent z Prešova</div>
+                    </div>
+                    <div class="sm:border-r border-white/[0.06] pr-3">
+                        <div class="font-display font-bold text-xl sm:text-2xl text-white">Mechatronik</div>
+                        <div class="text-xs text-muted mt-0.5">Technický odbor</div>
+                    </div>
+                    <div>
+                        <div class="font-display font-bold text-xl sm:text-2xl text-cyan-400">AI + Kód</div>
+                        <div class="text-xs text-muted mt-0.5">Weby a aplikácie</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="o-mne-viac" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8 border-t border-white/[0.06]">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-start">
+                <div class="reveal">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400 mb-3 block">O mne</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight">Leo Sninčák</h2>
+                </div>
+                <div class="reveal delay-100 border-l border-white/10 pl-6 md:pl-10">
+                    <p class="text-muted text-base sm:text-lg leading-relaxed">
+                        Som Leo, 16-ročný študent mechatroniky z Prešova. Tvorím moderné weby a aplikácie s využitím AI.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SEKCIA "PREČO PRÁVE JA?" (Bento Grid) -->
+        <section id="preco-ja" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="reveal max-w-2xl mb-12 md:mb-16">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400 mb-3 block">Prečo AI + Študent?</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight">
+                        Prečo práve ja?
+                    </h2>
+                    <p class="text-muted mt-4 text-base sm:text-lg">
+                        Žiadne agentúrne klišé ani nafúknuté rozpočty. Čistý faktický prístup, moderné technológie a 100 % nasadenie.
+                    </p>
+                </div>
+
+                <!-- Bento Grid (4 karty) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Karta 1 (širšia) -->
+                    <div class="reveal spotlight-card glass-panel rounded-3xl p-7 sm:p-9 md:col-span-2 flex flex-col justify-between group">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Rýchlosť a AI efektivita</h3>
+                            <p class="text-muted leading-relaxed text-sm sm:text-base max-w-xl">
+                                Spojenie môjho technického myslenia z mechatroniky a najnovších AI nástrojov znamená, že váš web nevzniká mesiace, ale dni.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Karta 2 -->
+                    <div class="reveal delay-100 spotlight-card glass-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between group">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Zlomková cena</h3>
+                            <p class="text-muted leading-relaxed text-sm sm:text-base">
+                                Platíte za reálnu hodnotu a podporujete mladého vývojára, nie drahý prenájom a manažérov veľkých agentúr.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Karta 3 -->
+                    <div class="reveal spotlight-card glass-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between group">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Plná responzivita a moderný kód</h3>
+                            <p class="text-muted leading-relaxed text-sm sm:text-base">
+                                Žiadne zastarané šablóny. Čistý HTML/CSS/JS, PHP alebo prepojenie na databázy a platobné brány.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Karta 4 (širšia) -->
+                    <div class="reveal delay-100 spotlight-card glass-panel rounded-3xl p-7 sm:p-9 md:col-span-2 flex flex-col justify-between group">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-3">Osobné nasadenie</h3>
+                            <p class="text-muted leading-relaxed text-sm sm:text-base max-w-xl">
+                                Každý projekt je pre mňa kľúčovou referenciou do portfólia. Preto na ňom makám na 100 %, komunikujem priamo s vami a ladím detaily, kým nie je všetko perfektné.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SEKCIA "VYBRANÉ PROJEKTY" (2x2 Mriežka s CSS UI Mockupmi) -->
+        <section id="projekty" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="reveal flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-16 gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400 mb-3 block">Portfólio</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight">
+                            Vybrané projekty
+                        </h2>
+                    </div>
+                    <p class="text-muted max-w-md text-sm sm:text-base">
+                        Reálne weby, aplikácie a nástroje, ktoré už fungujú v praxi – od e-shopov so Stripe až po desktopové utility.
+                    </p>
+                </div>
+
+                <p id="portfolio-status" class="portfolio-status" role="status" hidden></p>
+                <div id="project-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- PROJEKT 1: REDMIT.eu & RedmitGO -->
+                    <article class="reveal spotlight-card glass-panel rounded-3xl overflow-hidden flex flex-col group">
+                        <!-- CSS UI Mockup -->
+                        <div class="h-60 sm:h-64 bg-gradient-to-br from-[#0f0f1a] via-[#131124] to-[#0a0a12] p-5 sm:p-6 border-b border-white/[0.06] flex items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(139,92,246,0.18),transparent_60%)]"></div>
+                            <div class="w-full max-w-md rounded-xl border border-white/10 bg-[#08080e]/90 shadow-2xl overflow-hidden transform group-hover:-translate-y-1 transition-transform duration-500">
+                                <!-- Browser bar -->
+                                <div class="px-3.5 py-2 border-b border-white/[0.06] flex items-center gap-2 bg-white/[0.02]">
+                                    <div class="flex gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                                    </div>
+                                    <div class="ml-2 px-3 py-0.5 rounded bg-white/[0.05] text-[10px] text-zinc-400 font-mono">redmit.eu / redmitgo</div>
+                                </div>
+                                <!-- Content -->
+                                <div class="p-4 grid grid-cols-3 gap-3">
+                                    <div class="col-span-2 space-y-2.5">
+                                        <div class="text-[11px] font-semibold text-white">Pracovný zošit Nemčina A2</div>
+                                        <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+                                            <div class="h-full w-3/4 bg-gradient-to-r from-violet-500 to-cyan-400 rounded-full"></div>
+                                        </div>
+                                        <div class="flex gap-2 pt-1">
+                                            <span class="px-2.5 py-1 rounded-md bg-violet-500/20 border border-violet-500/30 text-[10px] text-violet-300 font-medium">PDF + Audio</span>
+                                            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-[10px] text-emerald-300 font-medium">Stripe Paid</span>
+                                        </div>
+                                    </div>
+                                    <div class="rounded-lg bg-white/[0.04] border border-white/[0.07] p-2.5 flex flex-col items-center justify-center text-center">
+                                        <span class="text-[10px] text-zinc-400">Cena</span>
+                                        <span class="text-sm font-bold text-white mt-0.5">19 €</span>
+                                        <div class="mt-2 w-full py-1 rounded bg-white text-black text-[9px] font-bold">Kúpiť</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Popis -->
+                        <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2.5">REDMIT.eu & RedmitGO</h3>
+                                <p class="text-muted text-sm sm:text-base leading-relaxed mb-6">
+                                    Kompletný web pre jazykovú lektorku nemčiny, interaktívna vzdelávacia platforma a integrovaný e-shop s napojením na platobnú bránu Stripe pre predaj digitálnych pracovných zošitov.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">Web design</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-violet-500/10 border border-violet-500/20 text-violet-300">Stripe</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">PHP</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">E-commerce</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PROJEKT 2: Rodinný Vianočný Portál -->
+                    <article class="reveal delay-100 spotlight-card glass-panel rounded-3xl overflow-hidden flex flex-col group">
+                        <!-- CSS UI Mockup -->
+                        <div class="h-60 sm:h-64 bg-gradient-to-br from-[#0b1318] via-[#0e141f] to-[#080a0f] p-5 sm:p-6 border-b border-white/[0.06] flex items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(56,189,248,0.16),transparent_60%)]"></div>
+                            <div class="w-full max-w-md rounded-xl border border-white/10 bg-[#08080e]/90 shadow-2xl overflow-hidden transform group-hover:-translate-y-1 transition-transform duration-500">
+                                <div class="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]">
+                                    <span class="text-[11px] font-semibold text-white">Secret Santa & Wishlist</span>
+                                    <span class="flex items-center gap-1.5 text-[10px] text-emerald-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync
+                                    </span>
+                                </div>
+                                <div class="p-4 space-y-2.5">
+                                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.05]">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold flex items-center justify-center">M</div>
+                                            <span class="text-[11px] text-zinc-200">Bezdrôtové slúchadlá</span>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/20 text-emerald-300">Rezervované</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.05]">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-6 h-6 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">L</div>
+                                            <span class="text-[11px] text-zinc-200">Mechanická klávesnica</span>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-semibold bg-white/10 text-zinc-300">Voľné</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Popis -->
+                        <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2.5">Rodinný Vianočný Portál</h3>
+                                <p class="text-muted text-sm sm:text-base leading-relaxed mb-6">
+                                    Interaktívna webová aplikácia so živými notifikáciami, wishlistom a rezerváciou darčekov v reálnom čase (Secret Santa systém) napojená na databázu.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">Supabase</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">Real-time DB</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">GitHub Pages</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PROJEKT 3: Interaktívna príprava na prijímačky -->
+                    <article class="reveal spotlight-card glass-panel rounded-3xl overflow-hidden flex flex-col group">
+                        <!-- CSS UI Mockup -->
+                        <div class="h-60 sm:h-64 bg-gradient-to-br from-[#120e1a] via-[#0e0f1c] to-[#08080d] p-5 sm:p-6 border-b border-white/[0.06] flex items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_60%_70%,rgba(99,102,241,0.18),transparent_60%)]"></div>
+                            <div class="w-full max-w-md rounded-xl border border-white/10 bg-[#08080e]/90 shadow-2xl overflow-hidden transform group-hover:-translate-y-1 transition-transform duration-500">
+                                <div class="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]">
+                                    <span class="text-[11px] font-semibold text-white">Test: Matematika 9. ročník</span>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[10px]">14:28</span>
+                                </div>
+                                <div class="p-4 space-y-2.5">
+                                    <div class="text-[11px] text-zinc-300">Otázka 12 / 20 — Vypočítajte obsah kruhu:</div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div class="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[10px] text-zinc-400">A) 28,26 cm²</div>
+                                        <div class="px-3 py-2 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-[10px] text-white font-semibold">B) 50,24 cm² ✓</div>
+                                        <div class="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[10px] text-zinc-400">C) 12,56 cm²</div>
+                                        <div class="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[10px] text-zinc-400">D) 78,50 cm²</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Popis -->
+                        <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2.5">Interaktívna príprava na prijímačky</h3>
+                                <p class="text-muted text-sm sm:text-base leading-relaxed mb-6">
+                                    Webová kvízová platforma s časovačom a automatickým vyhodnocovaním testov pre žiakov 9. ročníka s okamžitou spätnou väzbou.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 border border-amber-500/20 text-amber-300">JavaScript</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">UI/UX</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">Logika</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PROJEKT 4: Second Monitor Hub -->
+                    <article class="reveal delay-100 spotlight-card glass-panel rounded-3xl overflow-hidden flex flex-col group">
+                        <!-- CSS UI Mockup -->
+                        <div class="h-60 sm:h-64 bg-gradient-to-br from-[#0c0d12] via-[#11131a] to-[#060609] p-5 sm:p-6 border-b border-white/[0.06] flex items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(161,161,170,0.12),transparent_60%)]"></div>
+                            <div class="w-full max-w-md rounded-xl border border-white/10 bg-[#08080c]/95 shadow-2xl overflow-hidden transform group-hover:-translate-y-1 transition-transform duration-500">
+                                <div class="px-4 py-2 border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]">
+                                    <span class="text-[11px] font-semibold text-zinc-200">Second Monitor Hub v1.4</span>
+                                    <span class="text-[10px] text-zinc-500">Windows Utility</span>
+                                </div>
+                                <div class="p-4 grid grid-cols-2 gap-3">
+                                    <div class="p-3 rounded-lg bg-violet-500/15 border border-violet-500/30">
+                                        <div class="text-[10px] text-violet-300 uppercase font-semibold">Zvukový výstup</div>
+                                        <div class="text-xs font-bold text-white mt-1">Headset (Active)</div>
+                                        <div class="h-1.5 w-full bg-white/10 rounded-full mt-2.5 overflow-hidden">
+                                            <div class="h-full w-4/5 bg-violet-400 rounded-full"></div>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-white/[0.03] border border-white/[0.06] flex flex-col justify-between">
+                                        <div class="text-[10px] text-zinc-400 uppercase font-semibold">Skratky</div>
+                                        <div class="flex gap-1.5 mt-2">
+                                            <span class="px-2 py-1 rounded bg-white/10 text-[9px] text-white font-mono">CTRL+M</span>
+                                            <span class="px-2 py-1 rounded bg-white/10 text-[9px] text-white font-mono">AUDIO</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Popis -->
+                        <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2.5">Second Monitor Hub (Desktop App)</h3>
+                                <p class="text-muted text-sm sm:text-base leading-relaxed mb-6">
+                                    Vlastná desktopová utilita pre Windows na rýchle prepínanie zvukových výstupov a praktické systémové skratky pri práci na dvoch monitoroch.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">Electron</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">Node.js</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">Windows Utility</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SEKCIA "AKO PREBIEHA SPOLUPRÁCA?" (Timeline) -->
+        <section class="py-20 md:py-28 px-4 sm:px-6 lg:px-8 border-y border-white/[0.05] bg-white/[0.01]">
+            <div class="max-w-7xl mx-auto">
+                <div class="reveal text-center max-w-2xl mx-auto mb-14 md:mb-16">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400 mb-3 block">Jednoduchý proces</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight">Ako prebieha spolupráca?</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+                    <!-- Krok 01 -->
+                    <div class="reveal glass-panel rounded-2xl p-6 relative">
+                        <div class="font-display font-bold text-3xl text-white/15 mb-4">01</div>
+                        <h3 class="font-display font-bold text-lg text-white mb-2">Nápad a pokec</h3>
+                        <p class="text-sm text-muted leading-relaxed">Napíšete mi, čo potrebujete a aký je váš cieľ. Rýchlo si ujasníme rozsah bez zbytočných papierovačiek.</p>
+                    </div>
+
+                    <!-- Krok 02 -->
+                    <div class="reveal delay-100 glass-panel rounded-2xl p-6 relative">
+                        <div class="font-display font-bold text-3xl text-violet-400/40 mb-4">02</div>
+                        <h3 class="font-display font-bold text-lg text-white mb-2">Rýchly návrh</h3>
+                        <p class="text-sm text-muted leading-relaxed">Pomocou AI a čistého kódu pripravím prvú funkčnú verziu, ktorú si môžete hneď naklikať naživo.</p>
+                    </div>
+
+                    <!-- Krok 03 -->
+                    <div class="reveal delay-200 glass-panel rounded-2xl p-6 relative">
+                        <div class="font-display font-bold text-3xl text-cyan-400/40 mb-4">03</div>
+                        <h3 class="font-display font-bold text-lg text-white mb-2">Doladenie detailov</h3>
+                        <p class="text-sm text-muted leading-relaxed">Testujeme na mobile aj počítači, upravujeme texty a animácie, kým to nie je na 100 % dokonalé.</p>
+                    </div>
+
+                    <!-- Krok 04 -->
+                    <div class="reveal delay-300 glass-panel rounded-2xl p-6 relative">
+                        <div class="font-display font-bold text-3xl text-emerald-400/40 mb-4">04</div>
+                        <h3 class="font-display font-bold text-lg text-white mb-2">Spustenie</h3>
+                        <p class="text-sm text-muted leading-relaxed">Web ide online na vašej doméne. Ja mám skvelú referenciu a vy nový, moderný web.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. SEKCIA "CENNÍK / BALÍČKY" -->
+        <section id="sluzby" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400 mb-3 block">Transparentný cenník</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight">Služby a balíčky</h2>
+                    <p class="text-muted mt-4 text-sm sm:text-base">Ceny držím ľudové – platíte za reálny výsledok, nie za agentúrnu značku.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                    <!-- Balíček Štart -->
+                    <div class="reveal glass-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-2xl text-white">Štart</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.06] text-zinc-300">One-page / Vizitka</span>
+                            </div>
+                            <p class="text-muted text-sm mb-6">Ideálne pre živnostníkov, portfólio alebo malý lokálny biznis.</p>
+                            <div class="pb-6 mb-6 border-b border-white/[0.08]">
+                                <div class="font-display font-bold text-2xl sm:text-3xl text-white">Od 100 €</div>
+                                <div class="text-xs text-muted mt-1">študentská cena</div>
+                            </div>
+                            <ul class="space-y-3.5 text-sm text-zinc-300 mb-8">
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Plne responzívny dizajn (mobil aj 4K)
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Moderné animácie a rýchle načítanie
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Kontaktný formulár
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Základné SEO a nasadenie na hosting
+                                </li>
+                            </ul>
+                        </div>
+                        <a href="#kontakt" data-service="start" class="w-full py-3.5 rounded-full text-center font-semibold text-sm bg-white/10 text-white border border-white/10 hover:bg-white/20 transition-all">
+                            Mám záujem o Štart
+                        </a>
+                    </div>
+
+                    <!-- Balíček Profi (zvýraznený) -->
+                    <div class="reveal delay-100 rounded-3xl p-[1px] bg-gradient-to-b from-violet-500/60 via-cyan-500/30 to-white/5 flex">
+                        <div class="bg-[#0b0b12] rounded-[23px] p-7 sm:p-9 flex flex-col justify-between w-full">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-bold text-2xl text-white">Profi</h3>
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/20 border border-violet-500/30 text-violet-300">Web / E-shop / App</span>
+                                </div>
+                                <p class="text-muted text-sm mb-6">Napojenie na databázy, formuláre alebo platobnú bránu Stripe.</p>
+                                <div class="pb-6 mb-6 border-b border-white/[0.08]">
+                                    <div class="font-display font-bold text-2xl sm:text-3xl text-gradient">Od 300 €</div>
+                                    <div class="text-xs text-muted mt-1">stále zlomok trhu</div>
+                                </div>
+                                <ul class="space-y-3.5 text-sm text-zinc-200 mb-8">
+                                    <li class="flex items-center gap-3">
+                                        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                        Vlastná aplikačná logika na mieru
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                        Databáza (Supabase / SQL)
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                        Platobné brány (Stripe)
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                        Administrácia a priebežná podpora
+                                    </li>
+                                </ul>
+                            </div>
+                            <a href="#kontakt" data-service="profi" class="w-full py-3.5 rounded-full text-center font-semibold text-sm bg-white text-black hover:bg-zinc-200 transition-all shadow-[0_0_25px_rgba(255,255,255,0.18)]">
+                                Dohodnúť projekt Profi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. KONTAKT A CTA BOX -->
+        <section id="kontakt" class="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal glass-panel rounded-[32px] p-7 sm:p-12 md:p-16 relative overflow-hidden">
+                    <!-- Dekoratívny glow -->
+                    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-violet-600/20 blur-[90px] pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-[90px] pointer-events-none"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 relative z-10 items-start">
+                        <!-- Ľavá strana -->
+                        <div>
+                            <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl tracking-tight leading-tight mb-4">
+                                Máte nápad na web? <span class="text-gradient">Poďme ho spraviť.</span>
+                            </h2>
+                            <p class="text-muted text-sm sm:text-base leading-relaxed mb-8">
+                                Napíšte mi správu s krátkym popisom. Ozvem sa vám spravidla do 24 hodín (po škole a tréningoch).
+                            </p>
+
+                            <!-- Priame kontakty -->
+                            <div class="space-y-3">
+                                <a href="mailto:leo@leodev.sk" class="flex items-center gap-3 text-sm text-zinc-300 hover:text-white transition-colors group">
+                                    <span class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center group-hover:border-white/25 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    </span>
+                                    leo@leodev.sk
+                                </a>
+                                <a href="https://github.com" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm text-zinc-300 hover:text-white transition-colors group">
+                                    <span class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center group-hover:border-white/25 transition-colors">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                                    </span>
+                                    GitHub
+                                </a>
+                                <a href="https://instagram.com" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm text-zinc-300 hover:text-white transition-colors group">
+                                    <span class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center group-hover:border-white/25 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" stroke-width="1.8"/><path stroke-width="1.8" d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-width="2" stroke-linecap="round"/></svg>
+                                    </span>
+                                    Instagram
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Pravá strana: Formulár -->
+                        <form id="contact-form" class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-xs font-medium text-zinc-400 mb-1.5">Meno</label>
+                                <input type="text" id="name" required placeholder="Vaše meno" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/70 transition-colors">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail</label>
+                                <input type="email" id="email" required placeholder="vas@email.sk" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/70 transition-colors">
+                            </div>
+                            <div>
+                                <label for="service" class="block text-xs font-medium text-zinc-400 mb-1.5">O akú službu máte záujem?</label>
+                                <select id="service" name="service" required class="w-full px-4 py-3 text-white text-sm focus:outline-none transition-colors">
+                                    <option value="" selected disabled>Vyberte službu</option>
+                                    <option value="start">Štart — One-page / Vizitka</option>
+                                    <option value="profi">Profi — Web / E-shop / App</option>
+                                    <option value="ine">Iná služba / Nie som si istý</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="message" class="block text-xs font-medium text-zinc-400 mb-1.5">Správa</label>
+                                <textarea id="message" rows="4" required placeholder="Pár slov o tom, aký web alebo aplikáciu potrebujete..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/70 transition-colors resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-[0_0_25px_rgba(255,255,255,0.15)]">
+                                Odoslať správu
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-muted">
+            <p>© 2026 Leo Sninčák • Vytvorené s vášňou, kódom a AI.</p>
+            <div class="flex items-center gap-6">
+                <a href="#o-mne" class="hover:text-white transition-colors">Späť hore ↑</a>
+                <button id="open-admin" type="button" class="hover:text-white transition-colors">Admin</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast notifikácia pre odoslaný formulár -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 glass-panel border-emerald-500/30 rounded-2xl px-5 py-4 flex items-center gap-3 shadow-2xl pointer-events-none">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div>
+            <div class="text-sm font-semibold text-white">Správa bola odoslaná!</div>
+            <div class="text-xs text-muted">Ozvem sa vám hneď, ako to bude možné. (Demo)</div>
+        </div>
+    </div>
+
+    <div id="tag-tooltip" class="tag-tooltip" role="tooltip" hidden></div>
+
+    <dialog id="gallery-dialog" class="portfolio-dialog gallery-dialog" aria-label="Galéria projektu">
+        <div class="gallery-toolbar">
+            <span id="gallery-count"></span>
+            <button type="button" data-close-gallery aria-label="Zavrieť galériu">✕</button>
+        </div>
+        <div class="gallery-content">
+            <button type="button" id="gallery-previous" class="gallery-arrow" aria-label="Predchádzajúca fotka">‹</button>
+            <img id="gallery-image" alt="">
+            <button type="button" id="gallery-next" class="gallery-arrow" aria-label="Nasledujúca fotka">›</button>
+        </div>
+        <p id="gallery-error" class="gallery-error" role="status" hidden>Fotku sa nepodarilo načítať.</p>
+    </dialog>
+
+    <dialog id="admin-dialog" class="portfolio-dialog admin-dialog" aria-labelledby="admin-title">
+        <div class="admin-heading">
+            <div>
+                <span class="admin-eyebrow">LEO.DEV / PORTFÓLIO</span>
+                <h2 id="admin-title">Správa projektov</h2>
+            </div>
+            <button type="button" id="close-admin" class="admin-close" aria-label="Zavrieť admin panel">✕</button>
+        </div>
+        <p id="admin-message" class="admin-message" role="status" aria-live="polite" hidden></p>
+        <form id="admin-login" class="admin-stack">
+            <p>Prihlás sa účtom správcu vytvoreným v Supabase.</p>
+            <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+            <label>Heslo <input type="password" name="password" autocomplete="current-password" required></label>
+            <button class="admin-primary" type="submit">Prihlásiť sa</button>
+        </form>
+        <div id="admin-panel" hidden>
+            <div class="admin-panel-bar">
+                <strong>Projekty</strong>
+                <div>
+                    <button id="new-project" type="button" class="admin-secondary">+ Nový projekt</button>
+                    <button id="admin-logout" type="button" class="admin-secondary">Odhlásiť sa</button>
+                </div>
+            </div>
+            <div id="admin-project-list" class="admin-project-list"></div>
+            <form id="project-editor" class="admin-stack" hidden>
+                <h3 id="editor-title">Nový projekt</h3>
+                <label>Názov <input name="title" maxlength="120" required></label>
+                <label>Popis <textarea name="description" rows="4" maxlength="2000" required></textarea></label>
+                <label>URL stránky <input name="live_url" type="url" placeholder="https://..."></label>
+                <div class="admin-fieldset">
+                    <div class="admin-panel-bar"><strong>Tagy</strong><button id="add-tag" class="admin-secondary" type="button">+ Pridať tag</button></div>
+                    <div class="admin-inline">
+                        <label>Vybrať existujúci tag <select id="known-tag"><option value="">Vyber tag</option></select></label>
+                        <button id="add-known-tag" class="admin-secondary" type="button">Pridať vybraný tag</button>
+                    </div>
+                    <div id="editor-tags" class="admin-stack"></div>
+                </div>
+                <div class="admin-fieldset">
+                    <strong>Fotky</strong>
+                    <div id="editor-images" class="admin-image-list"></div>
+                    <div class="admin-inline">
+                        <label>URL obrázka <input id="image-url" type="url" placeholder="https://..."></label>
+                        <button id="add-image-url" class="admin-secondary" type="button">Pridať URL</button>
+                    </div>
+                    <label>Nahrať fotky (JPG, PNG, WebP alebo GIF; max. 5 MB na súbor)
+                        <input id="image-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                    </label>
+                </div>
+                <div class="admin-actions">
+                    <button class="admin-primary" type="submit">Uložiť projekt</button>
+                    <button id="cancel-editor" class="admin-secondary" type="button">Zrušiť</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- JavaScript pre interaktivitu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Mobilné menu toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconMenu = document.getElementById('icon-menu');
+            const iconClose = document.getElementById('icon-close');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            function toggleMenu() {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                iconMenu.classList.toggle('hidden', !isHidden);
+                iconClose.classList.toggle('hidden', isHidden);
+                menuBtn.setAttribute('aria-expanded', String(!isHidden));
+                menuBtn.setAttribute('aria-label', isHidden ? 'Otvoriť menu' : 'Zavrieť menu');
+            }
+
+            menuBtn.addEventListener('click', toggleMenu);
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) toggleMenu();
+                });
+            });
+
+            // 2. IntersectionObserver pre fade-up animácie pri scrollovaní
+            if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.05,
+                    rootMargin: '0px 0px -30px 0px'
+                });
+
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+                document.documentElement.classList.add('motion-ready');
+            }
+
+            const header = document.querySelector('header');
+            const progress = document.querySelector('.scroll-progress');
+            let scrollPending = false;
+
+            function updateScroll() {
+                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                progress.style.transform = `scaleX(${scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0})`;
+                header.classList.toggle('is-scrolled', window.scrollY > 24);
+                scrollPending = false;
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!scrollPending) {
+                    scrollPending = true;
+                    requestAnimationFrame(updateScroll);
+                }
+            }, { passive: true });
+            window.addEventListener('resize', updateScroll);
+            updateScroll();
+
+            // 3. Spotlight svetelný efekt na kartách pri pohybe myši
+            document.querySelectorAll('.spotlight-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            // 4. Demo odoslanie kontaktného formulára + Toast notifikácia
+            const form = document.getElementById('contact-form');
+            const toast = document.getElementById('toast');
+            const service = document.getElementById('service');
+            let toastTimeout;
+
+            document.querySelectorAll('[data-service]').forEach(link => {
+                link.addEventListener('click', () => {
+                    service.value = link.dataset.service;
+                });
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                form.reset();
+
+                toast.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 4000);
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+    <script defer src="portfolio-config.js"></script>
+    <script defer src="portfolio.js"></script>
+</body>
+</html>
